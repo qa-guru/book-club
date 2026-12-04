@@ -6,7 +6,6 @@ This Helm chart deploys the Book Club application to Kubernetes.
 
 - Kubernetes 1.19+
 - Helm 3.0+
-- HashiCorp Vault Secrets Operator (if using Vault integration)
 - Ingress controller (nginx recommended)
 - Cert-manager (for TLS certificates)
 
@@ -53,7 +52,7 @@ helm install book-club . \
 | `postgres.storage` | PostgreSQL storage size | `10Gi` |
 | `ingress.enabled` | Enable ingress | `true` |
 | `ingress.className` | Ingress class | `nginx` |
-| `vault.enabled` | Enable Vault integration | `true` |
+| `secrets.create` | Create `book-club-secrets` from values | `true` |
 
 ### Example Custom Values
 
@@ -84,9 +83,9 @@ ingress:
       hosts:
         - bookclub.mycompany.com
 
-vault:
-  address: https://vault.mycompany.com
-  role: book-club-prod
+secrets:
+  postgresPassword: ${POSTGRES_PASSWORD}
+  secretKey: ${DJANGO_SECRET_KEY}
 ```
 
 ## Upgrading
@@ -101,17 +100,38 @@ helm upgrade book-club . --namespace book-club
 helm uninstall book-club --namespace book-club
 ```
 
-## Vault Integration
+## Secrets
 
-This chart uses the Vault Secrets Operator to fetch secrets from HashiCorp Vault.
+The backend and PostgreSQL consume a Kubernetes Secret named `book-club-secrets`
+with keys `database-url`, `postgres-password` and `SECRET_KEY`.
 
-### Required Vault Setup
+By default the chart creates this Secret from the `secrets.*` values
+(`secrets.create=true`). The defaults are dev-only placeholders — override them
+for real deployments:
 
-1. Enable Kubernetes auth method
-2. Create a policy for the book-club role
-3. Create secrets at the configured path
+```bash
+helm install book-club . \
+  --namespace book-club \
+  --set secrets.postgresPassword="$POSTGRES_PASSWORD" \
+  --set secrets.secretKey="$DJANGO_SECRET_KEY"
+```
 
-See the main [README.md](../../README.md) for detailed Vault setup instructions.
+Never commit real secrets to git. For production and GitOps setups provision
+the Secret externally (sealed secrets, External Secrets Operator or
+`kubectl create secret`) and disable the in-chart one:
+
+```yaml
+secrets:
+  create: false
+```
+
+```bash
+kubectl create secret generic book-club-secrets \
+  --namespace book-club \
+  --from-literal=database-url='postgres://user:pass@host:5432/db' \
+  --from-literal=postgres-password="$POSTGRES_PASSWORD" \
+  --from-literal=SECRET_KEY="$DJANGO_SECRET_KEY"
+```
 
 ## Troubleshooting
 

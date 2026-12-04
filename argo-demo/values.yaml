@@ -123,11 +123,14 @@ ingress:
       hosts:
         - book-club.qa.guru
 
-vault:
-  enabled: true
-  address: https://vault.qa.guru
-  role: book-club-prod
-  secretPath: secret/data/book-club/production
+# Secrets: the chart creates the book-club-secrets Secret from these values.
+# Demo placeholders only — in real GitOps never commit real secrets;
+# provision them externally (sealed secrets, External Secrets Operator)
+# and set secrets.create=false.
+secrets:
+  create: true
+  postgresPassword: changeme-postgres-demo
+  secretKey: changeme-django-demo-key
 
 # Pod disruption budgets for high availability
 podDisruptionBudget:

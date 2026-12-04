@@ -126,8 +126,14 @@ ingress:
       hosts:
         - bookclub.example.com
 
-vault:
-  enabled: true
-  address: https://vault.example.com
-  role: book-club
-  secretPath: secret/data/book-club
+# Application secrets. Dev-only defaults so the chart installs out of the box.
+# For real deployments override with --set/--values or provision the
+# book-club-secrets Secret externally and set secrets.create=false.
+# Never commit real secrets to git.
+secrets:
+  create: true
+  # databaseUrl: empty = auto-derived as
+  # postgres://postgres:<postgresPassword>@<release>-postgres:5432/postgres
+  databaseUrl: ""
+  postgresPassword: postgres
+  secretKey: django-insecure-dev-key-change-me
