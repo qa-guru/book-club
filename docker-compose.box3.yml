@@ -1,0 +1,21 @@
+# Production deployment on Box3 (zoo host).
+# Usage on Box3: docker compose --project-name book-club -f docker-compose.yml -f docker-compose.box3.yml --env-file /opt/book-club/.env up -d --build --remove-orphans
+
+services:
+  frontend:
+    restart: unless-stopped
+    ports:
+      - "8100:80"
+
+  backend:
+    restart: unless-stopped
+    ports:
+      - "18100:8000"
+    environment:
+      BASE_URL: https://book-club.qa.guru
+      DATABASE_URL: postgres://postgres@postgres:5432/postgres
+      SECRET_KEY: ${SECRET_KEY}
+      DEBUG: "False"
+
+  postgres:
+    restart: unless-stopped

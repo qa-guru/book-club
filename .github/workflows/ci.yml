@@ -4,63 +4,88 @@ on:
   push:
   workflow_dispatch:
 
+env:
+  BOOK_CLUB_PUBLIC_IP: 212.92.101.15
+  BOOK_CLUB_ENV_FILE: /opt/book-club/.env
+
 jobs:
   test-compose:
-    runs-on: self-hosted
+    runs-on: box3-book-club
     steps:
       - uses: actions/checkout@v7
-      - name: cleanup docker cache
+      - name: validate deployment host
         run: |
-          docker system prune -af || true
+          set -euo pipefail
+          HOST_IP="$(curl -4 -fsS --max-time 5 ifconfig.me)"
+          echo "Deployment host IPv4: ${HOST_IP}"
+          if [ "$HOST_IP" != "$BOOK_CLUB_PUBLIC_IP" ]; then
+            echo "::error::This workflow must run on the canonical Box3 host (${BOOK_CLUB_PUBLIC_IP}), got ${HOST_IP}"
+            exit 1
+          fi
+          if [ ! -f "$BOOK_CLUB_ENV_FILE" ]; then
+            echo "::error::Production env file is missing: ${BOOK_CLUB_ENV_FILE}"
+            exit 1
+          fi
+      - name: prune dangling docker images
+        run: docker image prune -f
       - name: run containers
         run: |
-          docker compose -f docker-compose.yml -f docker-compose.prod.yml down --remove-orphans || true
-          docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+          docker compose --project-name book-club \
+            -f docker-compose.yml \
+            -f docker-compose.box3.yml \
+            --env-file "$BOOK_CLUB_ENV_FILE" \
+            up -d --build --remove-orphans
       - name: wait for backend
         run: |
-          until curl -fsS http://127.0.0.1:8000/api/v1/healthchecks/ >/dev/null; do sleep 2; done
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:18100/api/v1/healthchecks/ >/dev/null; then
+              echo "Backend is healthy"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Backend did not become healthy on 127.0.0.1:18100"
+          exit 1
       - name: wait for frontend
         run: |
-          until curl -fsS http://127.0.0.1:8100/ >/dev/null; do sleep 2; done
-      - name: Update DNS to runner IPv4
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8100/ >/dev/null; then
+              echo "Frontend is reachable"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Frontend did not become reachable on 127.0.0.1:8100"
+          exit 1
+      - name: Update DNS to Box3 IPv4
         env:
           GODADDY_API_KEY: ${{ secrets.GODADDY_API_KEY }}
           GODADDY_API_SECRET: ${{ secrets.GODADDY_API_SECRET }}
         run: |
           set -euo pipefail
-          TARGET_IP="$(curl -4 -fsS --max-time 5 ifconfig.me)"
           chmod +x deploy/dns/update-godaddy.py
-          deploy/dns/update-godaddy.py --apply book-club.qa.guru "$TARGET_IP"
-          sleep 15
-          dig +short book-club.qa.guru A | tail -1
-      - name: configure host nginx and SSL
+          deploy/dns/update-godaddy.py --apply book-club.qa.guru "$BOOK_CLUB_PUBLIC_IP"
+      - name: verify host nginx and TLS
         run: |
-          chmod +x deploy/nginx/setup-ssl.sh
-          deploy/nginx/setup-ssl.sh
-      - name: verify public site
+          curl -fsS --connect-timeout 5 --max-time 15 \
+            --resolve book-club.qa.guru:443:127.0.0.1 \
+            https://book-club.qa.guru/ >/dev/null
+          curl -fsS --connect-timeout 5 --max-time 15 \
+            --resolve book-club.qa.guru:443:127.0.0.1 \
+            https://book-club.qa.guru/api/v1/healthchecks/ >/dev/null
+      - name: verify public HTTPS
         run: |
-          curl -fsS --connect-timeout 5 --max-time 15 http://127.0.0.1:8100/ >/dev/null
-          curl -fsS --connect-timeout 5 --max-time 15 http://127.0.0.1:8100/api/v1/healthchecks/ >/dev/null
-          curl -fsS --connect-timeout 5 --max-time 15 http://127.0.0.1/ -H 'Host: book-club.qa.guru' >/dev/null
-          curl -fsS --connect-timeout 5 --max-time 15 http://127.0.0.1/api/v1/healthchecks/ -H 'Host: book-club.qa.guru' >/dev/null
-          if curl -fsS --connect-timeout 5 --max-time 15 https://book-club.qa.guru/api/v1/healthchecks/ >/dev/null; then
-            echo "HTTPS is working with valid certificate"
-          else
-            echo "::warning::HTTPS is not yet working for book-club.qa.guru"
-          fi
-      - name: check DNS routing
-        run: |
-          RUNNER_IPV4="$(curl -4 -fsS --max-time 5 ifconfig.me || true)"
-          RUNNER_IPV6="$(curl -6 -fsS --max-time 5 ifconfig.me || true)"
-          DNS_IP="$(dig +short book-club.qa.guru A | tail -1)"
-          echo "Runner public IPv4: ${RUNNER_IPV4:-unknown}"
-          echo "Runner public IPv6: ${RUNNER_IPV6:-unknown}"
-          echo "book-club.qa.guru DNS A: ${DNS_IP:-unknown}"
-          if [ -n "$RUNNER_IPV4" ] && [ -n "$DNS_IP" ] && [ "$RUNNER_IPV4" != "$DNS_IP" ]; then
-            echo "::warning::DNS for book-club.qa.guru points to ${DNS_IP}, but runner IPv4 is ${RUNNER_IPV4}."
-          fi
-          if curl -fsS --connect-timeout 5 --max-time 15 http://book-club.qa.guru/api/v1/healthchecks/ >/dev/null; then
-            echo "Public domain is reachable from runner"
-          else
-            echo "::warning::Public domain is not reachable from runner; fix DNS or edge proxy in front of port 80"
-          fi
+          set -euo pipefail
+          for attempt in $(seq 1 24); do
+            if curl -fsS --connect-timeout 5 --max-time 10 https://book-club.qa.guru/ >/dev/null \
+              && curl -fsS --connect-timeout 5 --max-time 10 https://book-club.qa.guru/api/v1/healthchecks/ >/dev/null; then
+              echo "Public HTTPS is working for book-club.qa.guru"
+              exit 0
+            fi
+            echo "Public HTTPS is not ready yet (attempt ${attempt}/24)"
+            sleep 5
+          done
+          echo "::error::Public HTTPS verification failed for book-club.qa.guru"
+          exit 1
