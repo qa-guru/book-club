@@ -13,8 +13,11 @@ from httpx import Response
 from restcodegen.restclient import Client
 
 from clients.http.book_club.models.api_models import (
+    BookReview,
     Club,
+    PaginatedBookReviewList,
     PaginatedClubList,
+    PatchedBookReview,
     PatchedClub,
 )
 
@@ -448,6 +451,342 @@ class ClubsApi:
 
         response = self.api_client.delete(
             url=f"/api/v1/clubs/{id_}/members/me/",
+            headers=headers,
+            **kwargs,
+        )
+        return response
+
+    def get_api_v1_clubs_reviews(
+        self,
+        club: int,
+        page: int,
+        page_size: int,
+        **kwargs: Any,
+    ) -> PaginatedBookReviewList:
+        """
+        No summary description.
+
+        Args:
+            club(int, optional): ...
+            page(int, optional): A page number within the paginated result set.
+            page_size(int, optional): Number of results to return per page.
+            **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+            PaginatedBookReviewList: ...
+
+        """
+
+        response = self.get_api_v1_clubs_reviews_with_http_info(
+            club=club,
+            page=page,
+            page_size=page_size,
+            **kwargs,
+        )
+        return PaginatedBookReviewList.model_validate_json(response.text)
+
+    def get_api_v1_clubs_reviews_with_http_info(
+        self,
+        club: int,
+        page: int,
+        page_size: int,
+        **kwargs: Any,
+    ) -> Response:
+        """
+        No summary description.
+
+        Args:
+            club(int, optional): ...
+            page(int, optional): A page number within the paginated result set.
+            page_size(int, optional): Number of results to return per page.
+            **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+            Response: ...
+
+        """
+        # process the query parameters
+        params_map = {
+            "club": club,
+            "page": page,
+            "page_size": page_size,
+        }
+        params = {k: v for k, v in params_map.items() if v}
+        headers = kwargs.pop("headers", {})
+
+        response = self.api_client.get(
+            url="/api/v1/clubs/reviews/",
+            params=params,
+            headers=headers,
+            **kwargs,
+        )
+        return response
+
+    def post_api_v1_clubs_reviews(
+        self,
+        book_review: BookReview,
+        **kwargs: Any,
+    ) -> BookReview:
+        """
+        No summary description.
+
+        Args:
+            book_review(BookReview): ...
+            **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+            BookReview: ...
+
+        """
+
+        response = self.post_api_v1_clubs_reviews_with_http_info(
+            book_review=book_review,
+            **kwargs,
+        )
+        return BookReview.model_validate_json(response.text)
+
+    def post_api_v1_clubs_reviews_with_http_info(
+        self,
+        book_review: BookReview,
+        **kwargs: Any,
+    ) -> Response:
+        """
+        No summary description.
+
+        Args:
+            book_review(BookReview): ...
+            **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+            Response: ...
+
+        """
+        headers = kwargs.pop("headers", {})
+
+        content = book_review.model_dump_json(exclude_none=True, by_alias=True)
+        headers.update({"Content-Type": "application/json"})
+
+        response = self.api_client.post(
+            url="/api/v1/clubs/reviews/",
+            content=content,
+            headers=headers,
+            **kwargs,
+        )
+        return response
+
+    def get_api_v1_clubs_reviews_id(
+        self,
+        id_: int,
+        **kwargs: Any,
+    ) -> BookReview:
+        """
+                No summary description.
+
+        Args:
+                    id_(int, required): A unique integer value identifying this Book
+        Review.
+                    **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+                    BookReview: ...
+
+        """
+
+        response = self.get_api_v1_clubs_reviews_id_with_http_info(
+            id_=id_,
+            **kwargs,
+        )
+        return BookReview.model_validate_json(response.text)
+
+    def get_api_v1_clubs_reviews_id_with_http_info(
+        self,
+        id_: int,
+        **kwargs: Any,
+    ) -> Response:
+        """
+                No summary description.
+
+        Args:
+                    id_(int, required): A unique integer value identifying this Book
+        Review.
+                    **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+                    Response: ...
+
+        """
+        headers = kwargs.pop("headers", {})
+
+        response = self.api_client.get(
+            url=f"/api/v1/clubs/reviews/{id_}/",
+            headers=headers,
+            **kwargs,
+        )
+        return response
+
+    def put_api_v1_clubs_reviews_id(
+        self,
+        book_review: BookReview,
+        id_: int,
+        **kwargs: Any,
+    ) -> BookReview:
+        """
+                No summary description.
+
+        Args:
+                    book_review(BookReview): ...
+                    id_(int, required): A unique integer value identifying this Book
+        Review.
+                    **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+                    BookReview: ...
+
+        """
+
+        response = self.put_api_v1_clubs_reviews_id_with_http_info(
+            id_=id_,
+            book_review=book_review,
+            **kwargs,
+        )
+        return BookReview.model_validate_json(response.text)
+
+    def put_api_v1_clubs_reviews_id_with_http_info(
+        self,
+        book_review: BookReview,
+        id_: int,
+        **kwargs: Any,
+    ) -> Response:
+        """
+                No summary description.
+
+        Args:
+                    book_review(BookReview): ...
+                    id_(int, required): A unique integer value identifying this Book
+        Review.
+                    **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+                    Response: ...
+
+        """
+        headers = kwargs.pop("headers", {})
+
+        content = book_review.model_dump_json(exclude_none=True, by_alias=True)
+        headers.update({"Content-Type": "application/json"})
+
+        response = self.api_client.put(
+            url=f"/api/v1/clubs/reviews/{id_}/",
+            content=content,
+            headers=headers,
+            **kwargs,
+        )
+        return response
+
+    def patch_api_v1_clubs_reviews_id(
+        self,
+        patched_book_review: PatchedBookReview,
+        id_: int,
+        **kwargs: Any,
+    ) -> BookReview:
+        """
+                No summary description.
+
+        Args:
+                    patched_book_review(PatchedBookReview): ...
+                    id_(int, required): A unique integer value identifying this Book
+        Review.
+                    **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+                    BookReview: ...
+
+        """
+
+        response = self.patch_api_v1_clubs_reviews_id_with_http_info(
+            id_=id_,
+            patched_book_review=patched_book_review,
+            **kwargs,
+        )
+        return BookReview.model_validate_json(response.text)
+
+    def patch_api_v1_clubs_reviews_id_with_http_info(
+        self,
+        patched_book_review: PatchedBookReview,
+        id_: int,
+        **kwargs: Any,
+    ) -> Response:
+        """
+                No summary description.
+
+        Args:
+                    patched_book_review(PatchedBookReview): ...
+                    id_(int, required): A unique integer value identifying this Book
+        Review.
+                    **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+                    Response: ...
+
+        """
+        headers = kwargs.pop("headers", {})
+
+        content = patched_book_review.model_dump_json(exclude_none=True, by_alias=True)
+        headers.update({"Content-Type": "application/json"})
+
+        response = self.api_client.patch(
+            url=f"/api/v1/clubs/reviews/{id_}/",
+            content=content,
+            headers=headers,
+            **kwargs,
+        )
+        return response
+
+    def delete_api_v1_clubs_reviews_id(
+        self,
+        id_: int,
+        **kwargs: Any,
+    ) -> Response:
+        """
+                No summary description.
+
+        Args:
+                    id_(int, required): A unique integer value identifying this Book
+        Review.
+                    **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+                    None: ...
+
+        """
+
+        response = self.delete_api_v1_clubs_reviews_id_with_http_info(
+            id_=id_,
+            **kwargs,
+        )
+        return response
+
+    def delete_api_v1_clubs_reviews_id_with_http_info(
+        self,
+        id_: int,
+        **kwargs: Any,
+    ) -> Response:
+        """
+                No summary description.
+
+        Args:
+                    id_(int, required): A unique integer value identifying this Book
+        Review.
+                    **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+                    Response: ...
+
+        """
+        headers = kwargs.pop("headers", {})
+
+        response = self.api_client.delete(
+            url=f"/api/v1/clubs/reviews/{id_}/",
             headers=headers,
             **kwargs,
         )

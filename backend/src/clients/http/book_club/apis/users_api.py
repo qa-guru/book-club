@@ -13,8 +13,10 @@ from httpx import Response
 from restcodegen.restclient import Client
 
 from clients.http.book_club.models.api_models import (
+    PatchedUser,
     User,
     UserRegister,
+    UserUpdate,
 )
 
 
@@ -60,6 +62,110 @@ class UsersApi:
 
         response = self.api_client.get(
             url="/api/v1/users/me/",
+            headers=headers,
+            **kwargs,
+        )
+        return response
+
+    def put_api_v1_users_me(
+        self,
+        user_update: UserUpdate,
+        **kwargs: Any,
+    ) -> User:
+        """
+        No summary description.
+
+        Args:
+            user_update(UserUpdate): ...
+            **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+            User: ...
+
+        """
+
+        response = self.put_api_v1_users_me_with_http_info(
+            user_update=user_update,
+            **kwargs,
+        )
+        return User.model_validate_json(response.text)
+
+    def put_api_v1_users_me_with_http_info(
+        self,
+        user_update: UserUpdate,
+        **kwargs: Any,
+    ) -> Response:
+        """
+        No summary description.
+
+        Args:
+            user_update(UserUpdate): ...
+            **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+            Response: ...
+
+        """
+        headers = kwargs.pop("headers", {})
+
+        content = user_update.model_dump_json(exclude_none=True, by_alias=True)
+        headers.update({"Content-Type": "application/json"})
+
+        response = self.api_client.put(
+            url="/api/v1/users/me/",
+            content=content,
+            headers=headers,
+            **kwargs,
+        )
+        return response
+
+    def patch_api_v1_users_me(
+        self,
+        patched_user: PatchedUser,
+        **kwargs: Any,
+    ) -> User:
+        """
+        No summary description.
+
+        Args:
+            patched_user(PatchedUser): ...
+            **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+            User: ...
+
+        """
+
+        response = self.patch_api_v1_users_me_with_http_info(
+            patched_user=patched_user,
+            **kwargs,
+        )
+        return User.model_validate_json(response.text)
+
+    def patch_api_v1_users_me_with_http_info(
+        self,
+        patched_user: PatchedUser,
+        **kwargs: Any,
+    ) -> Response:
+        """
+        No summary description.
+
+        Args:
+            patched_user(PatchedUser): ...
+            **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
+
+        Returns:
+            Response: ...
+
+        """
+        headers = kwargs.pop("headers", {})
+
+        content = patched_user.model_dump_json(exclude_none=True, by_alias=True)
+        headers.update({"Content-Type": "application/json"})
+
+        response = self.api_client.patch(
+            url="/api/v1/users/me/",
+            content=content,
             headers=headers,
             **kwargs,
         )

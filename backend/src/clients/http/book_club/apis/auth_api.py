@@ -14,6 +14,7 @@ from restcodegen.restclient import Client
 
 from clients.http.book_club.models.api_models import (
     TokenBlacklist,
+    TokenObtainPairResponse,
     TokenObtainPairWithProperMessage,
     TokenRefresh,
 )
@@ -79,7 +80,7 @@ class AuthApi:
         self,
         token_obtain_pair_with_proper_message: TokenObtainPairWithProperMessage,
         **kwargs: Any,
-    ) -> TokenObtainPairWithProperMessage:
+    ) -> TokenObtainPairResponse:
         """
         No summary description.
 
@@ -88,7 +89,7 @@ class AuthApi:
             **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
 
         Returns:
-            TokenObtainPairWithProperMessage: ...
+            TokenObtainPairResponse: ...
 
         """
 
@@ -96,7 +97,7 @@ class AuthApi:
             token_obtain_pair_with_proper_message=token_obtain_pair_with_proper_message,
             **kwargs,
         )
-        return TokenObtainPairWithProperMessage.model_validate_json(response.text)
+        return TokenObtainPairResponse.model_validate_json(response.text)
 
     def post_api_v1_auth_token_with_http_info(
         self,

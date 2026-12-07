@@ -38,9 +38,9 @@ def user(anon_users_api: UsersApi, auth_api: AuthApi, user_request_data) -> dict
 
     assert user.status_code == 201
 
-    token = auth_api.post_api_v1_auth_token_with_http_info(TokenObtainPairWithProperMessage(**user_request_data))
+    token = auth_api.post_api_v1_auth_token(TokenObtainPairWithProperMessage(**user_request_data))
 
-    return {"token": token.json()["access"], "response": user.json(), "id": user.json()["id"]}
+    return {"token": token.access, "response": user.json(), "id": user.json()["id"]}
 
 
 @pytest.fixture
