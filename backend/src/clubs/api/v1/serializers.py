@@ -23,6 +23,7 @@ class ReviewAuthorSerializer(serializers.ModelSerializer):
 
 class BookReviewSerializer(serializers.ModelSerializer):
     user = ReviewAuthorSerializer(read_only=True)
+    modified = serializers.DateTimeField(read_only=True, allow_null=True, required=False)
 
     class Meta:
         model = BookReview
@@ -33,6 +34,7 @@ class BookReviewSerializer(serializers.ModelSerializer):
 class ClubSerializer(serializers.ModelSerializer):
     reviews = BookReviewSerializer(many=True, read_only=True)
     owner: serializers.PrimaryKeyRelatedField = serializers.PrimaryKeyRelatedField(read_only=True)
+    modified = serializers.DateTimeField(read_only=True, allow_null=True, required=False)
 
     class Meta:
         model = Club
