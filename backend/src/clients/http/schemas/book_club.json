@@ -38,7 +38,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/TokenBlacklist"
+                                    "$ref": "#/components/schemas/authLogoutCreate_response_200"
                                 }
                             }
                         },
@@ -1168,11 +1168,11 @@
                     {}
                 ],
                 "responses": {
-                    "200": {
+                    "201": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/UserRegister"
+                                    "$ref": "#/components/schemas/User"
                                 }
                             }
                         },
@@ -1639,6 +1639,7 @@
                     },
                     "password": {
                         "type": "string",
+                        "writeOnly": true,
                         "maxLength": 128
                     }
                 },
@@ -1678,6 +1679,10 @@
                     "lastName",
                     "username"
                 ]
+            },
+            "authLogoutCreate_response_200": {
+                "type": "object",
+                "additionalProperties": {}
             },
             "docsSchemaRetrieve_response_200": {
                 "type": "object",

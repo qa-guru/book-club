@@ -218,7 +218,7 @@ class UsersApi:
         self,
         user_register: UserRegister,
         **kwargs: Any,
-    ) -> UserRegister:
+    ) -> User:
         """
         No summary description.
 
@@ -227,7 +227,7 @@ class UsersApi:
             **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
 
         Returns:
-            UserRegister: ...
+            User: ...
 
         """
 
@@ -235,7 +235,7 @@ class UsersApi:
             user_register=user_register,
             **kwargs,
         )
-        return UserRegister.model_validate_json(response.text)
+        return User.model_validate_json(response.text)
 
     def post_api_v1_users_register_with_http_info(
         self,

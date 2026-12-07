@@ -91,8 +91,12 @@ class UserUpdate(BaseModel):
     email: EmailStr = Field(..., max_length=254, title="Email address")
 
 
-class DocsSchemaRetrieveResponse200(RootModel[Optional[dict[str, Any]]]):
+class AuthLogoutCreateResponse200(RootModel[Optional[dict[str, Any]]]):
     root: Optional[dict[str, Any]] = None
+
+
+class DocsSchemaRetrieveResponse200(AuthLogoutCreateResponse200):
+    pass
 
 
 class BookReview(BaseModel):

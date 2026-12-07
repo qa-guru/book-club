@@ -13,6 +13,7 @@ from httpx import Response
 from restcodegen.restclient import Client
 
 from clients.http.book_club.models.api_models import (
+    AuthLogoutCreateResponse200,
     TokenBlacklist,
     TokenObtainPairResponse,
     TokenObtainPairWithProperMessage,
@@ -28,7 +29,7 @@ class AuthApi:
         self,
         token_blacklist: TokenBlacklist,
         **kwargs: Any,
-    ) -> TokenBlacklist:
+    ) -> AuthLogoutCreateResponse200:
         """
         No summary description.
 
@@ -37,7 +38,7 @@ class AuthApi:
             **kwargs: Arguments supported by the httpx library (data, files, headers, etc.)
 
         Returns:
-            TokenBlacklist: ...
+            AuthLogoutCreateResponse200: ...
 
         """
 
@@ -45,7 +46,7 @@ class AuthApi:
             token_blacklist=token_blacklist,
             **kwargs,
         )
-        return TokenBlacklist.model_validate_json(response.text)
+        return AuthLogoutCreateResponse200.model_validate_json(response.text)
 
     def post_api_v1_auth_logout_with_http_info(
         self,
