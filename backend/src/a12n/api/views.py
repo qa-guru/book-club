@@ -1,3 +1,4 @@
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework_simplejwt import views as jwt
 
@@ -12,3 +13,8 @@ class TokenObtainPairView(jwt.TokenObtainPairView):
 
 class TokenRefreshView(jwt.TokenRefreshView):
     throttle_classes = [AuthAnonRateThrottle]
+
+
+@extend_schema(responses={200: OpenApiTypes.OBJECT})
+class TokenBlacklistView(jwt.TokenBlacklistView):
+    pass

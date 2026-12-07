@@ -27,3 +27,13 @@ def test_token_obtain_request_and_response_schemas_are_distinct(schema: dict) ->
     assert set(request_schema["properties"]) == {"username", "password"}
     assert set(response_schema["properties"]) == {"access", "refresh"}
     assert set(response_schema["required"]) == {"access", "refresh"}
+
+
+def test_token_blacklist_response_is_an_empty_object(schema: dict) -> None:
+    operation = schema["paths"]["/api/v1/auth/logout/"]["post"]
+
+    response_schema = operation["responses"]["200"]["content"]["application/json"]["schema"]
+
+    assert response_schema["type"] == "object"
+    assert not response_schema.get("properties")
+    assert response_schema.get("required", []) == []
