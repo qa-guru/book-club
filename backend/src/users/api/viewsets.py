@@ -71,6 +71,7 @@ class RegisterView(GenericAPIView):
     permission_classes = [AllowAny]
     serializer_class = UserRegisterSerializer
 
+    @extend_schema(responses={201: UserSerializer})
     def post(self, request: Request) -> Response:
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
